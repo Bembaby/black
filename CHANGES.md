@@ -117,8 +117,8 @@
   parentheses that is the only argument of a call and has a trailing comma (#5996)
 - Fix crash when an operand and the operator after it both have a `# type: ignore`
   comment and another comment follows on its own line (#6115)
-- Fix crash on a tuple, generator or `yield` in parentheses that is the only element of a
-  collection or subscript and contains `# fmt: skip` or `# fmt: off` (#6132)
+- Fix crash on a tuple, generator or `yield` in parentheses that is the only element of
+  a collection or subscript and contains `# fmt: skip` or `# fmt: off` (#6132)
 
 ### Configuration
 
