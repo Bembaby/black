@@ -1388,11 +1388,15 @@ def _first_right_hand_split(
             is inner_body_leaves[unpacking_offset]
             # Hugging invisible parentheses drops them. Keep them around
             # implicitly concatenated strings, which would otherwise look like
-            # a missing comma.
+            # a missing comma, and around code hidden by `# fmt: skip` or
+            # `# fmt: off`, which can be a tuple or a generator.
             and not (
                 not inner_body_leaves[unpacking_offset].value
-                and _is_implicitly_concatenated_string(
-                    inner_body_leaves[unpacking_offset].parent
+                and (
+                    _is_implicitly_concatenated_string(
+                        inner_body_leaves[unpacking_offset].parent
+                    )
+                    or _has_hidden_code(inner_body_leaves[unpacking_offset].parent)
                 )
             )
         ):
@@ -2544,6 +2548,11 @@ def _is_hidden_by_fmt_skip(leaf: Leaf) -> bool:
     )
 
 
+def _has_hidden_code(node: LN | None) -> bool:
+    """Does `node` contain code hidden by `# fmt: skip` or `# fmt: off`?"""
+    return node is not None and any(map(_is_hidden_by_fmt_skip, node.leaves()))
+
+
 def _is_parenthesized_lambda_or_ternary(node: LN) -> bool:
     """Whether `node` is an atom wrapping a lambda or conditional expression,
     looking through any redundant nested parentheses.
@@ -3121,6 +3130,10 @@ def unwrap_subscript_parens(
         ):
             # Without the invisible parentheses, these comments would end up next to
             # another item, or between this one and its comma.
+            return
+        if _has_hidden_code(inner):
+            # The hidden code can be a generator, which needs its parentheses. They
+            # become visible again when the line is split.
             return
         atom.replace(inner)
         if first_paren.prefix.strip():
